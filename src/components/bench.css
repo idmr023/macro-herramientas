@@ -81,6 +81,9 @@
   transition: opacity 0.18s;
   will-change: transform;
 }
+.spot {
+  touch-action: none;
+}
 .spot[data-on="0"],
 .ruler[data-on="0"] {
   opacity: 0;

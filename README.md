@@ -51,14 +51,35 @@ Abre <http://localhost:3000>. Se entra siempre por `/ingresar`: un cliente llega
 
 El chatbot funciona sin IA con la base de conocimiento. Para sumar IA, define `ANTHROPIC_API_KEY` en el servidor. Si la IA falla o se queda sin saldo, el chat vuelve solo a la base de conocimiento.
 
-## Publicar en Vercel
+## Publicar en internet
 
-SQLite en archivo no sirve en Vercel, así que la base va en [Turso](https://turso.tech), que usa el mismo código.
+La web necesita un servidor de Node y una base de datos. GitHub Pages no sirve: solo muestra archivos fijos (por eso enseña este README) y sus reglas no permiten tiendas.
 
-1. Crea una base en Turso y copia su URL y su token.
-2. En tu computadora, pon `DATABASE_URL` y `DATABASE_AUTH_TOKEN` en `.env.local` y ejecuta `npm run seed` una vez.
-3. Importa el repositorio en Vercel y agrega las mismas variables, más `SITE_URL` con tu dominio.
-4. En ERP > Ajustes borra el historial de demostración, sube tus QR y corrige el WhatsApp.
+**1. Base de datos en [Turso](https://turso.tech).** Crea una base (si te pregunta el tipo, elige libSQL), de preferencia en la región más cercana al servidor de la web. Copia su URL (`libsql://...`) y crea un token de lectura y escritura.
+
+**2. Web en [Render](https://render.com).** New > Web Service, conecta este repositorio y completa:
+
+| Campo | Valor |
+| --- | --- |
+| Language | Node |
+| Build Command | `npm ci --include=dev && npm run seed && npm run build` |
+| Start Command | `npm start` |
+
+Variables de entorno:
+
+| Variable | Valor |
+| --- | --- |
+| `NODE_VERSION` | `22.24.0` |
+| `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Los de Turso |
+| `STAFF1_NAME`, `STAFF1_EMAIL`, `STAFF1_PASSWORD` | Primera cuenta de staff |
+| `STAFF2_NAME`, `STAFF2_EMAIL`, `STAFF2_PASSWORD` | Segunda cuenta de staff |
+| `SITE_URL` | Solo si usas tu propio dominio: `https://tu-dominio` |
+
+La primera publicación crea las cuentas, el catálogo y el historial de demostración; las siguientes no tocan lo que ya existe.
+
+**3. Antes de vender.** En ERP > Ajustes borra el historial de demostración, sube tus QR y corrige el WhatsApp.
+
+En Vercel también funciona, con el mismo Build Command y `SITE_URL`, pero su plan gratuito es solo para uso personal o no comercial.
 
 ## Datos por reemplazar
 

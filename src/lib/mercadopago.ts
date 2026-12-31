@@ -1,3 +1,4 @@
+import { siteUrl } from "./site";
 import { MercadoPagoConfig, Payment, Preference } from "mercadopago";
 import { one } from "./db";
 import { addPayment, HOLD_HOURS } from "./orders";
@@ -13,11 +14,10 @@ export const cardsReady = () => Boolean(process.env.MP_ACCESS_TOKEN);
 export const demoPayments = () => !cardsReady() && (process.env.NODE_ENV !== "production" || process.env.PAGOS_DEMO === "1");
 
 const config = () => new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN!, options: { timeout: 15000 } });
-const site = () => (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 export async function checkoutUrl(order: FullOrder, dueCents: number, token: string | null) {
-  const back = `${site()}/pedido/${order.code}${token ? `?t=${encodeURIComponent(token)}` : ""}`;
-  const isPublic = site().startsWith("https://");
+  const back = `${siteUrl()}/pedido/${order.code}${token ? `?t=${encodeURIComponent(token)}` : ""}`;
+  const isPublic = siteUrl().startsWith("https://");
   const pref = await new Preference(config()).create({
     body: {
       // Un solo renglón con el saldo exacto: puede haber partes ya pagadas por Yape o Plin.
@@ -27,7 +27,7 @@ export async function checkoutUrl(order: FullOrder, dueCents: number, token: str
       // Un código PagoEfectivo se paga después: que venza junto con la reserva de stock.
       date_of_expiration: new Date(Math.max(Date.parse(order.created_at) + HOLD_HOURS * 36e5, Date.now() + 36e5)).toISOString().replace("Z", "+00:00"),
       back_urls: { success: back, pending: back, failure: back },
-      ...(isPublic ? { auto_return: "approved", notification_url: `${site()}/api/pagos/mercadopago` } : {}),
+      ...(isPublic ? { auto_return: "approved", notification_url: `${siteUrl()}/api/pagos/mercadopago` } : {}),
     },
     requestOptions: { idempotencyKey: `${order.code}-${dueCents}` },
   });

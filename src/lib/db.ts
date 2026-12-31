@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { createClient, type Client, type InArgs, type Transaction } from "@libsql/client";
+import { createClient, type Client, type InArgs, type InValue, type Transaction } from "@libsql/client";
 import { SCHEMA } from "./schema";
 
 /**
@@ -71,6 +71,12 @@ export async function transaction<T>(work: (tx: Transaction) => Promise<T>): Pro
       tx.close();
     }
   });
+}
+
+/** Muchas escrituras en un solo viaje: entran todas o ninguna. Por red, una transacción consulta a consulta vencería. */
+export async function batch(list: { sql: string; args: InValue[] }[]) {
+  const client = await db();
+  await inLine(() => client.batch(list, "write"));
 }
 
 export const now = () => new Date().toISOString();

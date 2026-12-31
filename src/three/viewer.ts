@@ -292,10 +292,28 @@ export function createViewer(
   const wheel = (e: WheelEvent) => {
     const away = controls.getDistance() > controls.maxDistance * 0.985;
     if (e.ctrlKey) return;
-    if (performance.now() - scrolledAt < 350 || (away && e.deltaY > 0)) e.stopImmediatePropagation();
+    if (performance.now() - scrolledAt < 350 || (away && e.deltaY > 0)) return e.stopImmediatePropagation();
+    // Los puntos numerados flotan sobre el modelo: la rueda encima de uno también es para el modelo.
+    if ((e.target as Element).closest(".spot")) {
+      e.preventDefault();
+      canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: e.deltaY, deltaMode: e.deltaMode, clientX: e.clientX, clientY: e.clientY, cancelable: true }));
+    }
   };
+  // Igual con el arrastre: un toque abre el punto, pero si el dedo se mueve, gira el modelo.
+  let grabbed: PointerEvent | null = null;
+  const grab = (e: PointerEvent) => (grabbed = e.isPrimary && (e.target as Element).closest(".spot") ? e : null);
+  const pull = (e: PointerEvent) => {
+    if (!grabbed || Math.hypot(e.clientX - grabbed.clientX, e.clientY - grabbed.clientY) < 6) return;
+    const { pointerId, pointerType, button, buttons, clientX, clientY } = grabbed;
+    grabbed = null;
+    canvas.dispatchEvent(new PointerEvent("pointerdown", { pointerId, pointerType, button, buttons, clientX, clientY, isPrimary: true }));
+  };
+  const drop = () => (grabbed = null);
   const host = canvas.parentElement!;
-  host.addEventListener("wheel", wheel, { capture: true, passive: true });
+  host.addEventListener("wheel", wheel, { capture: true, passive: false });
+  host.addEventListener("pointerdown", grab);
+  host.addEventListener("pointermove", pull);
+  addEventListener("pointerup", drop);
   addEventListener("scroll", onScroll, { passive: true });
 
   return {
@@ -337,6 +355,9 @@ export function createViewer(
     },
     dispose() {
       host.removeEventListener("wheel", wheel, { capture: true });
+      host.removeEventListener("pointerdown", grab);
+      host.removeEventListener("pointermove", pull);
+      removeEventListener("pointerup", drop);
       removeEventListener("scroll", onScroll);
       controls.dispose();
       stage.dispose();

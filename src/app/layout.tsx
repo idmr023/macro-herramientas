@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import "@fontsource/ibm-plex-sans/latin-300.css";
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -10,7 +11,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/Cart";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Macro Herramientas", template: "%s | Macro Herramientas" },
   description: "Herramientas industriales de alto torque y trabajo pesado, con vista 3D, despacho a todo el Perú y pago con Yape, Plin o tarjeta.",
 };
