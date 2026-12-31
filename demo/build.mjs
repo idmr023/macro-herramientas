@@ -1,11 +1,15 @@
-// Compila la tienda completa para que funcione dentro del navegador, sin servidor: `npm run demo` deja la demo en demo/out.
+// Compila la tienda completa para que funcione dentro del navegador, sin servidor.
+// `npm run demo` la deja en demo/out. `npm run demo:pages` la deja donde la lee GitHub Pages: index.html y pagina/, en la raíz.
 import { build } from "esbuild";
-import { readFileSync, cpSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 const D = import.meta.dirname,
   R = resolve(D, ".."),
   sh = (f) => resolve(D, "shim", f);
-rmSync(D + "/out", { recursive: true, force: true });
+const PAGES = process.argv.includes("--pages");
+const OUT = PAGES ? R + "/pagina" : D + "/out",
+  FOTOS = PAGES ? "./public/productos/" : "./productos/";
+rmSync(OUT, { recursive: true, force: true });
 const NAMES = {
   "@libsql/client": "libsql.ts",
   "next/link": "router.tsx",
@@ -38,7 +42,9 @@ const demo = {
       if (path.includes("node_modules") || !path.startsWith(R)) return;
       const f = path.slice(R.length + 1).replaceAll("\\", "/");
       if (f === "src/lib/password.ts") return { contents: readFileSync(sh("password.ts"), "utf8"), loader: "ts" };
-      let s = readFileSync(path, "utf8").replaceAll('"/productos/', '"./productos/').replaceAll("`/productos/", "`./productos/");
+      let s = readFileSync(path, "utf8")
+        .replaceAll('"/productos/', '"' + FOTOS)
+        .replaceAll("`/productos/", "`" + FOTOS);
       if (f.startsWith("src/components"))
         s = s
           .replace(/\blocation\./g, "demoLocation.")
@@ -62,7 +68,7 @@ const demo = {
 };
 const r = await build({
   entryPoints: { main: D + "/main.tsx" },
-  outdir: D + "/out",
+  outdir: OUT,
   bundle: true,
   splitting: true,
   format: "esm",
@@ -81,8 +87,12 @@ const r = await build({
   logLevel: "warning",
   supported: { "top-level-await": true },
 });
-cpSync(D + "/index.html", D + "/out/index.html");
-cpSync(R + "/public/productos", D + "/out/productos", { recursive: true });
+const html = readFileSync(D + "/index.html", "utf8");
+if (PAGES) writeFileSync(R + "/index.html", html.replaceAll("./main.", "./pagina/main.").replace("claude:search", "description"));
+else {
+  writeFileSync(OUT + "/index.html", html);
+  cpSync(R + "/public/productos", OUT + "/productos", { recursive: true });
+}
 console.log(
   Object.entries(r.metafile.outputs)
     .map(([k, v]) => `${k.split("/").pop()} ${(v.bytes / 1024) | 0} KB`)

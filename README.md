@@ -53,7 +53,7 @@ El chatbot funciona sin IA con la base de conocimiento. Para sumar IA, define `A
 
 ## Publicar en internet
 
-La web necesita un servidor de Node y una base de datos. GitHub Pages no sirve: solo muestra archivos fijos (por eso enseña este README) y sus reglas no permiten tiendas.
+La web necesita un servidor de Node y una base de datos. GitHub Pages no sirve para vender: solo muestra archivos fijos y sus reglas no permiten tiendas. Ahí solo está la demo.
 
 **1. Base de datos en [Turso](https://turso.tech).** Crea una base (si te pregunta el tipo, elige libSQL), de preferencia en la región más cercana al servidor de la web. Copia su URL (`libsql://...`) y crea un token de lectura y escritura.
 
@@ -88,6 +88,12 @@ npm run demo
 ```
 
 Compila la tienda para que funcione entera dentro del navegador, con datos de ejemplo, y la deja en `demo/out`. Sirve para enseñarla: no cobra, no usa IA y todo se borra al recargar. La tarjeta y el WhatsApp son ficticios. No reemplaza la publicación de arriba.
+
+La misma demo se ve en <https://idmr023.github.io/macro-herramientas/>. GitHub Pages la lee de `index.html` y `pagina/`, que se generan solos: no los edites a mano. Después de cambiar la tienda, actualízala con este comando y sube los cambios:
+
+```bash
+npm run demo:pages
+```
 
 ## Datos por reemplazar
 
