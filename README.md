@@ -81,6 +81,14 @@ La primera publicación crea las cuentas, el catálogo y el historial de demostr
 
 En Vercel también funciona, con el mismo Build Command y `SITE_URL`, pero su plan gratuito es solo para uso personal o no comercial.
 
+## Demo sin servidor
+
+```bash
+npm run demo
+```
+
+Compila la tienda para que funcione entera dentro del navegador, con datos de ejemplo, y la deja en `demo/out`. Sirve para enseñarla: no cobra, no usa IA y todo se borra al recargar. La tarjeta y el WhatsApp son ficticios. No reemplaza la publicación de arriba.
+
 ## Datos por reemplazar
 
 - Costos, stock y punto de reposición de los 12 equipos son de demostración.

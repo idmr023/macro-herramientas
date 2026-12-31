@@ -13,6 +13,7 @@
     "seed": "tsx --env-file-if-exists=.env.local db/seed.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "demo": "node demo/build.mjs",
     "render:productos": "node scripts/render-productos.mjs"
   },
   "dependencies": {
@@ -34,6 +35,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "sql.js": "^1.17.0",
     "topojson-client": "^3.1.0",
     "tsx": "^4.23.18",
     "typescript": "^7.1.2",
